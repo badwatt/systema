@@ -1,110 +1,74 @@
 # systema
 
-![](vhs/systema.gif)
+![systema en funcionamiento](vhs/systema.gif)
 
-> Systema - System + "ma" (latin for "from") - getting info from system
+**Systema** es una herramienta rápida y ligera, escrita en Zig, que muestra información del sistema en la terminal, al estilo de neofetch.
 
-A fast and lightweight system information fetch tool written in Zig.
+## Características
 
-## Features
+- Usuario y hostname, sistema operativo, kernel y entorno de escritorio.
+- CPU, shell, tiempo activo, uso de memoria y almacenamiento de la partición raíz.
+- Logo ASCII integrado o personalizado, con colores y espaciado configurables.
+- Binario Linux estático, sin dependencias de runtime de glibc.
 
-- **Fast & Lightweight**: Built with Zig for high performance.
-- **System Information**: Displays key system details:
-    - Username @ Hostname
-    - System / OS
-    - Kernel version
-    - Desktop Environment
-    - CPU information
-    - Shell
-    - Uptime
-    - Memory usage
-    - Storage usage (Root partition)
-    - Terminal Colors
-- **Customization**:
-    - Custom ASCII logo support (embedded or from file)
-    - Configurable colors for logo, icons, and labels
-    - Adjustable layout (logo usage, gaps)
+## Instalación y actualización
 
-## Prerequisites
+Descarga la versión más reciente directamente en `~/.local/bin`. Ejecuta el mismo comando para actualizarla:
 
-- **Zig**: Version 0.17.0 or later
-- **Linux**: Currently supports Linux systems
+```sh
+mkdir -p "$HOME/.local/bin" && curl -fsSL https://github.com/badwatt/systema/releases/latest/download/systema -o "$HOME/.local/bin/systema" && chmod +x "$HOME/.local/bin/systema"
+```
 
-## Installation
+Asegúrate de que `~/.local/bin` esté en tu `PATH`:
 
-### Building from source
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/systema.git
-   cd systema
-   ```
+> [!NOTE]
+> Los releases publican un binario estático para Linux x86_64. Para otras arquitecturas Linux, puedes compilar desde el código fuente.
 
-2. Build deeply optimized release:
-   ```bash
-   zig build -Doptimize=ReleaseFast
-   ```
+## Uso
 
-3. Run the binary:
-   ```bash
-   ./zig-out/bin/systema
-   ```
+```sh
+systema [opciones]
+```
 
-### Via Nix
+| Opción | Descripción |
+| --- | --- |
+| `-h`, `--help` | Muestra la ayuda. |
+| `-v`, `--version` | Muestra la versión. |
+| `--logo-path=<ruta>` | Usa un archivo de logo ASCII. |
+| `--logo-gap=<número>` | Ajusta el espacio entre el logo y la información (por defecto: `3`). |
+| `--logo-color=<color>` | Cambia el color del logo. |
+| `--icons-color=<color>` | Cambia el color de los iconos. |
+| `--labels-color=<color>` | Cambia el color de las etiquetas. |
 
-The project includes a `flake.nix` for Nix users.
+Los colores aceptan valores hexadecimales, por ejemplo `--logo-color=#112233`.
 
-```bash
+## Compilar desde el código fuente
+
+Requiere Zig `0.17.0` o posterior. El objetivo predeterminado es Linux con musl.
+
+```sh
+git clone https://github.com/badwatt/systema.git
+cd systema
+zig build -Doptimize=ReleaseFast
+./zig-out/bin/systema
+```
+
+Para ejecutar las pruebas:
+
+```sh
+zig build test
+```
+
+También puedes compilar o ejecutar con Nix Flakes en Linux x86_64 o aarch64:
+
+```sh
 nix build
 ./result/bin/systema
-```
 
-or run directly:
-
-```bash
+# O ejecutar sin instalar
 nix run
 ```
-
-### Via Nix flake
-
-Add the following to your `flake.nix`:
-
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    systema.url = "github:alvaro17f/systema";
-  };
-
-  outputs = { self, nixpkgs, systema, ... }: {
-    nixosConfigurations.yourhostname = nixpkgs.lib.nixosSystem {
-      modules = [
-        {
-          environment.systemPackages = [
-            systema.packages.${pkgs.system}.default
-          ];
-        }
-      ];
-    };
-  };
-}
-```
-
-## Usage
-
-```bash
-systema [options]
-```
-
-### Options
-
-| Flag | Description |
-|------|-------------|
-| `-h`, `--help` | Print help message and exit |
-| `-v`, `--version` | Print version information |
-| `--logo-path=<path>` | Path to a custom ASCII logo file |
-| `--logo-gap=<number>` | Set gap between logo and information (default: 3) |
-| `--logo-color=<color>` | Set the color of the logo |
-| `--icons-color=<color>` | Set the color of the icons |
-| `--labels-color=<color>` | Set the color of the labels |
-
