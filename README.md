@@ -72,3 +72,28 @@ nix build
 # O ejecutar sin instalar
 nix run
 ```
+
+### Instalar en NixOS
+
+Añade el flake como input y el paquete a `environment.systemPackages` en tu configuración:
+
+```nix
+{
+  inputs.systema.url = "github:badwatt/systema";
+
+  outputs = { nixpkgs, systema, ... }: {
+    nixosConfigurations.mi-equipo = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux"; # También admite aarch64-linux
+      modules = [
+        ({ pkgs, ... }: {
+          environment.systemPackages = [
+            systema.packages.${pkgs.system}.default
+          ];
+        })
+      ];
+    };
+  };
+}
+```
+
+Después reconstruye el sistema con `sudo nixos-rebuild switch --flake .#mi-equipo`.
